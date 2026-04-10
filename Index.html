@@ -1,0 +1,2441 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Voorrangsmatrix – Invoerhulp</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --panel: #ffffff;
+    --panel-2: #f9fbfd;
+    --line: #d8e1ea;
+    --text: #1d2a35;
+    --muted: #687785;
+    --brand: #1e4f8a;
+    --brand-2: #2f6fb6;
+    --accent: #dcecff;
+    --green: #2d7c4f;
+    --green-bg: #e9f6ee;
+    --warn: #b36b00;
+    --warn-bg: #fff7e8;
+    --danger: #a23a37;
+    --shadow: 0 8px 24px rgba(20, 49, 79, 0.08);
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(180deg, #eef4fb 0%, var(--bg) 160px);
+    color: var(--text);
+  }
+
+  .topbar {
+    background: linear-gradient(135deg, var(--brand), #143a62);
+    color: #fff;
+    padding: 28px 24px 24px;
+    box-shadow: var(--shadow);
+  }
+  .topbar-inner {
+    max-width: 1450px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    align-items: end;
+    flex-wrap: wrap;
+  }
+  .topbar h1 {
+    margin: 0 0 8px;
+    font-size: 30px;
+    line-height: 1.1;
+  }
+  .topbar p {
+    margin: 0;
+    max-width: 900px;
+    color: rgba(255,255,255,.9);
+  }
+
+  .layout {
+    max-width: 1450px;
+    margin: 24px auto 40px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 520px;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .wizard { padding: 20px; }
+
+  .progress-shell {
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+  .progress-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .step-title { font-size: 22px; margin: 0; }
+  .muted { color: var(--muted); }
+
+  .progress-bar {
+    width: 100%;
+    height: 10px;
+    background: #e8eef5;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--brand-2), #7bb0ff);
+    width: 14%;
+    transition: width .2s ease;
+  }
+
+  .step-dots {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .dot {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    padding: 8px 12px;
+    min-height: auto;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .dot.active {
+    border-color: var(--brand-2);
+    background: #eef5ff;
+    color: var(--brand);
+    font-weight: bold;
+  }
+  .dot.done {
+    border-color: #95d2ae;
+    background: #effaf3;
+    color: var(--green);
+  }
+
+  .step-card {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px;
+    background: #fff;
+  }
+  .step-card h2 { margin-top: 0; font-size: 22px; }
+  .step-card > p.desc { margin-top: -4px; color: var(--muted); }
+
+  .grid-2, .grid-3, .grid-4 {
+    display: grid;
+    gap: 16px;
+  }
+  .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .field label, .group-label {
+    font-weight: bold;
+    font-size: 14px;
+  }
+
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%;
+    border: 1px solid #c9d4df;
+    border-radius: 10px;
+    padding: 11px 12px;
+    background: #fff;
+    color: var(--text);
+    font-size: 14px;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  input:focus, select:focus, textarea:focus {
+    outline: 3px solid rgba(47,111,182,.14);
+    border-color: var(--brand-2);
+  }
+
+  .option-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .option-card {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel-2);
+    padding: 12px;
+  }
+  .option-card label {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-weight: normal;
+    line-height: 1.35;
+    cursor: pointer;
+  }
+
+
+  .inline-checks {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .check-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 999px;
+    padding: 8px 12px;
+    cursor: pointer;
+    user-select: none;
+    min-width: 88px;
+    justify-content: center;
+  }
+  .check-pill input {
+    margin: 0;
+  }
+  .check-pill.active-yes {
+    border-color: #95d2ae;
+    background: #effaf3;
+    color: var(--green);
+    font-weight: bold;
+  }
+  .check-pill.active-no {
+    border-color: #d7dfe8;
+    background: #f5f8fb;
+    color: var(--text);
+    font-weight: bold;
+  }
+
+  .pill {
+    display: inline-block;
+    background: #eef5ff;
+    color: var(--brand);
+    border: 1px solid #cfe0ff;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    margin: 0 6px 6px 0;
+  }
+
+  .notice {
+    border: 1px solid #cfe6d5;
+    background: var(--green-bg);
+    color: #1e5f3a;
+    padding: 12px 14px;
+    border-radius: 12px;
+    margin-top: 14px;
+    display: none;
+  }
+  .notice.warn {
+    display: block;
+    border-color: #f0d39c;
+    background: var(--warn-bg);
+    color: #7f5600;
+  }
+  .notice.error {
+    display: block;
+    border-color: #efc3c2;
+    background: #fff1f1;
+    color: #8c2624;
+  }
+  .notice.show { display:block; }
+
+  .participant-card, .pair-card, .interaction-card {
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .participant-head, .pair-head, .interaction-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: start;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .pair-status {
+    font-size: 12px;
+    font-weight: bold;
+    border-radius: 999px;
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+  }
+  .pair-status.yes { color: var(--green); border-color: #95d2ae; background: #effaf3; }
+  .pair-status.no { color: var(--muted); }
+  .pair-status.unknown { color: var(--warn); border-color: #f0d39c; background: var(--warn-bg); }
+
+  .mini-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 6px 0 0;
+  }
+
+  .actions {
+    display: grid;
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .action-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .action-divider {
+    border-top: 1px solid #e2e8ef;
+    padding-top: 12px;
+    margin-top: 2px;
+  }
+  .action-label {
+    width: 100%;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: bold;
+    margin-bottom: -2px;
+  }
+  button {
+    border: 0;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1.2;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-secondary { background: #e9eef4; color: var(--text); }
+  .btn-success { background: var(--green); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-linkish { background: #edf4ff; color: var(--brand); }
+
+  .preview-box {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+    background: #fff;
+    margin-bottom: 14px;
+  }
+  .preview-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .preview-title strong { font-size: 14px; }
+  .preview-subtle {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  #junctionCanvas {
+    width: 100%;
+    height: auto;
+    min-height: 420px;
+    aspect-ratio: 1 / 1;
+    display: block;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #f8fbfe 0%, #eef4fb 100%);
+    border: 1px solid #dbe5ee;
+  }
+  .preview-legend {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .pair-card.is-hovered, .interaction-card.is-hovered {
+    border-color: #dc8c8a;
+    box-shadow: 0 0 0 3px rgba(162,58,55,.12);
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 16px;
+    padding: 18px;
+  }
+  .sidebar h3 {
+    margin: 0 0 14px;
+    font-size: 18px;
+  }
+  .summary-box {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    background: var(--panel-2);
+    margin-bottom: 14px;
+  }
+  .summary-kv {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    font-size: 14px;
+  }
+  .summary-kv div {
+    border-bottom: 1px dashed #d7e0e8;
+    padding-bottom: 8px;
+  }
+
+  .library { margin-top: 20px; padding: 20px; }
+  .library-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .table-wrap { overflow: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e2e8ef;
+    text-align: left;
+    vertical-align: top;
+    color: #000;
+  }
+  th { background: #f5f8fb; color: var(--text); }
+
+  .hidden { display: none !important; }
+  .small-note { font-size: 12px; color: var(--muted); }
+
+  @media (max-width: 1100px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; }
+  }
+  @media (max-width: 900px) {
+    .grid-2, .grid-3, .grid-4, .option-grid, .step-dots { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>Voorrangsmatrix – Invoerhulp</h1>
+        <p>Deze wizard ondersteunt het coderen van voorrangsitems door situatiegeometrie, deelnemers, paarrelevantie, feitelijke voorrangsrelaties en eindcontrole van metadata van elkaar te scheiden. De opzet is herzieningsveilig: geen enkele stap wordt definitief vergrendeld.</p>
+      </div>
+      <div class="muted" style="color: rgba(255,255,255,.88); font-weight: bold;">Automatisch opslaan in browseropslag</div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main>
+      <section class="panel wizard">
+        <div class="progress-shell">
+          <div class="progress-head">
+            <div>
+              <p class="muted" id="stepCounter">Stap 1 van 7</p>
+              <h2 class="step-title" id="stepTitle">Algemene iteminformatie</h2>
+            </div>
+            <div>
+              <div class="muted" id="stepHint">Begin met de identificatie en basisgegevens van het voorrangsitem.</div>
+              <div id="currentItemBadge" style="margin-top:6px; font-weight:bold; color: var(--brand);">Huidig item: —</div>
+            </div>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="step-dots" id="stepDots"></div>
+        </div>
+
+        <form id="itemForm" onsubmit="event.preventDefault(); saveCurrentItem();">
+          <section class="step-card" data-step="0">
+            <h2>1. Algemene gegevens</h2>
+            <div class="grid-2">
+              <div class="field">
+                <label for="Opgavecode">Itemcode *</label>
+                <input type="text" id="Opgavecode" placeholder="bijv. 0101001" required />
+              </div>
+              <div class="field">
+                <label for="NaamCodeur">Naam codeur</label>
+                <input type="text" id="NaamCodeur" />
+              </div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label for="Vraagstam">Vraagstam</label>
+                <textarea id="Vraagstam" placeholder="Plaats hier de itemintroductie en de vraag."></textarea>
+              </div>
+              <div class="field">
+                <label for="Opleidingsfase">Geschatte opleidingsfase</label>
+                <select id="Opleidingsfase"></select>
+              </div>
+              <div class="field">
+                <label for="RefImageName">Naam referentieafbeelding</label>
+                <input type="text" id="RefImageName" placeholder="Optionele bestandsnaam of notitie" />
+              </div>
+              
+            </div>
+          </section>
+
+          <section class="step-card hidden" data-step="1">
+            <h2>2. Geometrie</h2>
+            <div class="grid-3">
+              <div class="field">
+                <label for="KruispuntType">Kruispunttype</label>
+                <select id="KruispuntType"></select>
+              </div>
+              <div class="field" id="tMissingWrap">
+                <label for="TMissing">T-splitsing: ontbrekende tak</label>
+                <select id="TMissing"></select>
+              </div>
+              <div class="field" id="rotondeTakkenWrap">
+                <label for="RotondeTakken">Rotonde: aantal takken</label>
+                <select id="RotondeTakken"></select>
+              </div>
+            </div>
+
+            <div class="group-label" style="margin: 18px 0 8px;">Context</div>
+            <div class="option-grid">
+              <div class="option-card"><label><input type="checkbox" id="CTX_Borden"> <span>Borden</span></label></div>
+              <div class="option-card"><label><input type="checkbox" id="CTX_Verkeerslichten"> <span>Verkeerslichten</span></label></div>
+              <div class="option-card"><label><input type="checkbox" id="CTX_Haaientanden"> <span>Haaientanden</span></label></div>
+              <div class="option-card"><label><input type="checkbox" id="CTX_Stopstreep"> <span>Stopstreep</span></label></div>
+              <div class="option-card"><label><input type="checkbox" id="CTX_UitritErf"> <span>Uitrit / erf</span></label></div>
+              <div class="option-card"><label><input type="checkbox" id="CTX_Onverhard"> <span>Onverharde weg</span></label></div>
+              <div class="option-card"><label><input type="checkbox" id="CTX_VOP"> <span>Voetgangersoversteekplaats</span></label></div>
+              <div class="option-card"><label><input type="checkbox" id="CTX_Tekens"> <span>Verkeerstekens relevant</span></label></div>
+            </div>
+
+            
+          </section>
+
+          <section class="step-card hidden" data-step="2">
+            <h2>3. Deelnemers</h2>
+            <div class="grid-3">
+              <div class="field">
+                <label for="AantalDeelnemers">Aantal deelnemers</label>
+                <select id="AantalDeelnemers"></select>
+              </div>
+              <div class="field">
+                <label>&nbsp;</label>
+                <div class="small-note">Deelnemers worden als afzonderlijke verkeersdeelnemers gecodeerd, niet als richtingen.</div>
+              </div>
+            </div>
+            <div id="participantsContainer" style="margin-top: 16px;"></div>
+          </section>
+
+          <section class="step-card hidden" data-step="3">
+            <h2>4. Relevantie per paar</h2>
+            <div id="pairRelevanceContainer"></div>
+          </section>
+
+          <section class="step-card hidden" data-step="4">
+            <h2>5. Voorrangsrelaties</h2>
+            <div id="relevantInteractionsContainer"></div>
+          </section>
+
+          <section class="step-card hidden" data-step="5">
+            <h2>6. Controle</h2>
+            <div id="validationBox"></div>
+            
+          </section>
+
+          <section class="step-card hidden" data-step="6">
+            <h2>7. Opmerkingen</h2>
+            <p class="desc">Optionele eindopmerking voordat het item in de lokale bibliotheek wordt opgeslagen.</p>
+            <div class="field">
+              <label for="CommentCodeur">Eindopmerking</label>
+              <textarea id="CommentCodeur"></textarea>
+            </div>
+          </section>
+        </form>
+
+        <div class="actions">
+          <div class="action-group">
+            <button type="button" class="btn-secondary" id="prevBtn">◀ <span>Vorige</span></button>
+            <button type="button" class="btn-primary" id="nextBtn">➜ <span>Volgende</span></button>
+          </div>
+
+          <div class="action-group">
+            <button type="button" class="btn-linkish" onclick="startNewItem()">✳ <span>Nieuw item</span></button>
+            <button type="button" class="btn-secondary" onclick="clearCurrentForm()">⌫ <span>Huidig formulier leegmaken</span></button>
+            <button type="button" class="btn-success" onclick="saveCurrentItem()">✔ <span>Item opslaan</span></button>
+          </div>
+
+          <div class="action-group action-divider">
+            <div class="action-label">Export en rapportage</div>
+            <button type="button" class="btn-secondary" onclick="exportExcel()">📗 <span>Excel exporteren</span></button>
+            <button type="button" class="btn-secondary" onclick="triggerExcelLoad()">📥 <span>Excel laden</span></button>
+            <button type="button" class="btn-danger" onclick="clearLibrary()">🗑 <span>Bibliotheek wissen</span></button>
+            <input type="file" id="excelLoader" accept=".xlsx,.xls" hidden />
+          </div>
+        </div>
+        <div id="savedNotice" class="notice">Item opgeslagen.</div>
+      </section>
+
+      <section class="panel library">
+        <div class="library-head">
+          <div>
+            <h2 style="margin:0 0 6px;">Opgeslagen items</h2>
+            <div class="muted">Klik op <strong>Bewerken</strong> om een item opnieuw in de wizard te laden. Excel-export behoudt eerdere gegevens door de bestaande bladstructuur te bewaren en een apart werkblad voor paarrelevantie toe te voegen.</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Itemcode</th>
+                <th>Naam codeur</th>
+                <th>Kruispunttype</th>
+                <th>Deelnemers</th>
+                <th>Relevante paren</th>
+                <th>Acties</th>
+              </tr>
+            </thead>
+            <tbody id="itemsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <aside class="panel sidebar">
+      <h3>Samenvatting huidig item</h3>
+      <div class="preview-box">
+        <div class="preview-title">
+          <strong>Kruispuntweergave</strong>
+          <span class="preview-subtle" id="previewPairLabel">Geen actief paar</span>
+        </div>
+        <canvas id="junctionCanvas" width="440" height="440" aria-label="Kruispuntweergave"></canvas>
+        <div class="preview-legend" id="previewLegend">De geometrie wordt live bijgewerkt. De nummering van deelnemers wordt met de klok mee genormaliseerd vanaf de zuidelijke rechter startpositie; beweeg over een paar in stap 4 of 5 om de actieve deelnemers te markeren.</div>
+      </div>
+      <div class="summary-box">
+        <div class="summary-kv" id="currentSummary"></div>
+      </div>
+      <div class="summary-box">
+        <div class="group-label" style="margin-bottom: 8px;">Geselecteerde tags</div>
+        <div id="tagBox"></div>
+      </div>
+      <div class="summary-box">
+        <div class="group-label" style="margin-bottom: 8px;">Staptoelichting</div>
+        <div class="muted" id="stepNoteBox">De workflow houdt alle deelnemers zichtbaar, scheidt paarrelevantie van de feitelijke voorrangscodering en maakt herziening in elke stap mogelijk.</div>
+      </div>
+    </aside>
+  </div>
+
+<script>
+const STORAGE_KEY = "priorityItemCoderWizardItems";
+const DRAFT_KEY = "priorityItemCoderWizardDraft";
+const EXPORT_SIGNATURE = "Priority Item Coder Wizard";
+const EXPORT_VERSION = "1.0";
+let currentStep = 0;
+let editingItemId = null;
+
+const stepMeta = [
+  { title: "Algemene gegevens", hint: "Begin met de identificatie en basisgegevens van het voorrangsitem." },
+  { title: "Geometrie", hint: "Beschrijf de wegindeling en de contextkenmerken die de situatie bepalen." },
+  { title: "Deelnemers", hint: "Registreer iedere aanwezige deelnemer, ook als niet elke deelnemer een direct voorrangsconflict heeft." },
+  { title: "Paarrelevantie", hint: "Geef per paar aan of de voorrang tussen dat paar beoordeeld moet worden." },
+  { title: "Voorrangsrelaties", hint: "Alleen de relevante paren worden gecodeerd voor winnaar en oorzaken." },
+  { title: "Metadatacontrole", hint: "Controleer of de codering volledig, plausibel en metadata-veilig is." },
+  { title: "Opmerkingen", hint: "Voeg notities toe en sla daarna het huidige item op in de bibliotheek." }
+];
+
+const generalFields = [
+  "Opgavecode","NaamCodeur","Vraagstam","Opleidingsfase","RefImageName",
+  "KruispuntType","TMissing","RotondeTakken",
+  "CTX_Borden","CTX_Verkeerslichten","CTX_Haaientanden","CTX_Stopstreep","CTX_UitritErf","CTX_Onverhard","CTX_VOP","CTX_Tekens",
+  "AantalDeelnemers","CommentCodeur"
+];
+
+const roltypen = [
+  "Voetganger; Normaal","Fietser(s)","Fatbike(s)","Brom/snorfietser(s)","Auto","Autobusje","Motorrijder","Bus",
+  "Vrachtauto","Tractor","Tram","Politieauto met signalen","Politieauto zonder signalen","Ambulance met signalen",
+  "Ambulance zonder signalen","Brandweerauto met signalen","Brandweerauto zonder signalen","Militaire kolonne met verlichting",
+  "Militaire voertuig geen kolonne","Voetganger; Blind met stok","Voetganger; Moeilijk bewegend","Invalidevoertuig",
+  "Rouwstoet","Skater","Ruiter","Bromkar 3w met laadbak","Segway"
+];
+const intenties = ["Rechtdoor / oversteken","Linksaf","Rechtsaf"];
+const roltypen_en = {
+  "Voetganger; Normaal": "Voetganger; normaal",
+  "Fietser(s)": "Fietser(s)",
+  "Fatbike(s)": "Fatbike(s)",
+  "Brom/snorfietser(s)": "Brom/snorfietser(s)",
+  "Auto": "Auto",
+  "Autobusje": "Autobusje",
+  "Motorrijder": "Motorrijder",
+  "Bus": "Bus",
+  "Vrachtauto": "Vrachtauto",
+  "Tractor": "Tractor",
+  "Tram": "Tram",
+  "Politieauto met signalen": "Politieauto met signalen",
+  "Politieauto zonder signalen": "Politieauto zonder signalen",
+  "Ambulance met signalen": "Ambulance met signalen",
+  "Ambulance zonder signalen": "Ambulance zonder signalen",
+  "Brandweerauto met signalen": "Brandweerauto met signalen",
+  "Brandweerauto zonder signalen": "Brandweerauto zonder signalen",
+  "Militaire kolonne met verlichting": "Militaire kolonne met verlichting",
+  "Militaire voertuig geen kolonne": "Militair voertuig geen kolonne",
+  "Voetganger; Blind met stok": "Voetganger; blind met stok",
+  "Voetganger; Moeilijk bewegend": "Voetganger; moeilijk bewegend",
+  "Invalidevoertuig": "Invalidevoertuig",
+  "Rouwstoet": "Rouwstoet",
+  "Skater": "Skater",
+  "Ruiter": "Ruiter",
+  "Bromkar 3w met laadbak": "Bromkar 3w met laadbak",
+  "Segway": "Segway"
+};
+const richtingen4 = [{label:"Noord",value:"N"},{label:"Oost",value:"O"},{label:"Zuid",value:"Z"},{label:"West",value:"W"}];
+const richtingen8 = [
+  {label:"Noord",value:"N"},{label:"Noordoost",value:"NO"},{label:"Oost",value:"O"},{label:"Zuidoost",value:"ZO"},
+  {label:"Zuid",value:"Z"},{label:"Zuidwest",value:"ZW"},{label:"West",value:"W"},{label:"Noordwest",value:"NW"}
+];
+const posities = [
+  ["00. Onbekend / n.v.t.", "00_onbekend_nvt"],["1. Rijstrook 1 (rechts)", "01_rijstrook_rechts"],["2. Rijstrook 2 (midden)", "02_rijstrook_midden"],
+  ["3. Rijstrook 3 (links)", "03_rijstrook_links"],["8. Middenberm / opstelstrook", "08_middenberm_opstelstrook"],["10. Sorteerstrook (links)", "10_sorteerstrook_links"],
+  ["11. Sorteerstrook (rechts)", "11_sorteerstrook_rechts"],["12. Opstelvak verkeerslicht", "12_opstelvak_verkeerslicht"],["13. Uitrijstrook (rechts)", "13_uitrijstrook_rechts"],
+  ["30. Busstrook / busbaan", "30_busstrook_busbaan"],["40. Fietssuggestiestrook", "40_fietssuggestiestrook"],["41. Fietsstrook", "41_fietsstrook"],
+  ["42. Fietspad twee richtingen", "42_fietspad_2_richtingen"],["43. Fietspad één richting", "43_fietspad_1_richting"],["44. Fietspad kruisend op rotonde", "44_fietspad_kruisend_rotonde"],
+  ["45. Fietsstrook op rotonde", "45_fietsstrook_op_rotonde"],["46. Fietspad naast rotonde", "46_fietspad_naast_rotonde"],["47. Fietsstraat", "47_fietsstraat"],
+  ["50. Trottoir rechts", "50_trottoir_rechts"],["51. Trottoir links", "51_trottoir_links"],["60. Gecombineerd voetpad-fietspad", "60_combi_voetpad_fietspad"],
+  ["80. Trambaan", "80_trambaan"],["90. Zebrapad", "90_zebrapad"],["110. Uitrit pand", "110_uitrit_pand"],["111. Uitrit parkeerterrein", "111_uitrit_parkeerterrein"],
+  ["112. Uitrit tankstation", "112_uitrit_tankstation"],["113. Uitrit parkeerplaats", "113_uitrit_parkeerplaats"],["114. Uitrit erf", "114_uitrit_erf"],["120. Onverharde weg", "120_onverharde_weg"],["130. Woonerf / winkelerf", "130_woonerf_winkelerf"]
+];
+const kruispuntChoices = ["kruispunt_4arm","t_splitsing","y_splitsing","rotonde"];
+const oorzakenAll = [
+  "RVV1: voetganger geen bestuurder","RVV 15.1: rechts voorrang","RVV 15.2A: onverharde weg","RVV 15.2B: trams voorrang",
+  "RVV 18.1: rechtd zelfde weg","RVV 18.2: korte vóór lange bocht","RVV 18.3: afslaande tram voorrang","RVV50: voorrangsvoertuig",
+  "RVV54: inenuitrit of erf mano","RVV80: haaientanden","RVV80: stopstreep","RVV62: tekens opvolgen","RVV16: colonnes/stoeten",
+  "RVV49.1: Overstek blinden/gehand","RVV49.2: VOP","RVV49.3: Kolonnes gaan voor","RVV49.4: VOP rood/glkn voetglicht",
+  "RVV74.2: Geel knip voetglicht","Bord B1: voorrangsweg","Bord B2: Einde voorrangsweg","Bord B3: Voorrangskruispunt",
+  "Bord B4: Voorrangskruispunt zijweg links","Bord B5: Voorrangskruispunt zijweg rechts","Bord B6: voorrang kruisende weg",
+  "Bord B7: stop-verleen kr weg voorrang","RVV68.1a; Rond - groen","RVV68.1b; Rond - geel","RVV68.1c; Rond - rood",
+  "RVV68.2; Pijl - groen","RVV68.2; Pijl - geel","RVV68.2; Pijl - rood","RVV68.3; Rood","RVV68.3; Geel","RVV68.3; Groen",
+  "RVV68.5; Rood en rechtsaf vrij","RVV 70.1, BT wit","RVV 70.1b, BT geel","RVV 70.1b, BT rood","RVV74.1;VT Groen",
+  "RVV74.2; VT Groen knipperend","RVV74.1; VT Rood","RVV74.2; Vt Geel knipperend"
+];
+
+function byId(id){ return document.getElementById(id); }
+function setNotice(msg, kind = "ok") {
+  const box = byId("savedNotice");
+  box.className = "notice show" + (kind === "warn" ? " warn" : kind === "error" ? " error" : "");
+  box.textContent = msg;
+  clearTimeout(window.noticeTimer);
+  window.noticeTimer = setTimeout(() => {
+    box.className = "notice";
+    box.textContent = "Item opgeslagen.";
+  }, 3500);
+}
+function optionHtml(value, label, selected = false){
+  return `<option value="${escapeHtml(value)}" ${selected ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+}
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+function pairId(i,j){ return `${i}_${j}`; }
+function pairsUpTo(n){
+  const out = [];
+  for (let i=1;i<=n;i++) for (let j=i+1;j<=n;j++) out.push({i,j});
+  return out;
+}
+function getItems(){ try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; } }
+function setItems(items){ localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }
+function getDraft(){ try { return JSON.parse(localStorage.getItem(DRAFT_KEY)) || null; } catch { return null; } }
+function saveDraft(){ localStorage.setItem(DRAFT_KEY, JSON.stringify(collectCurrentItem())); }
+function clearDraft(){ localStorage.removeItem(DRAFT_KEY); }
+function getFieldValue(id){ const el = byId(id); if (!el) return ""; return el.type === 'checkbox' ? el.checked : el.value; }
+function setFieldValue(id, value){ const el = byId(id); if (!el) return; if (el.type === 'checkbox') el.checked = Boolean(value); else el.value = value ?? ""; }
+
+function initStaticControls(){
+  byId("Opleidingsfase").innerHTML = [["Fase 2","Fase 2"],["Fase 3","Fase 3"],["Fase 4","Fase 4"]].map(([v,l]) => optionHtml(v,l,v === "Fase 3")).join("");
+  byId("KruispuntType").innerHTML = [["kruispunt_4arm","4-armig kruispunt"],["t_splitsing","T-splitsing"],["y_splitsing","Y-splitsing"],["rotonde","Rotonde"]].map(([v,l]) => optionHtml(v,l,v === "kruispunt_4arm")).join("");
+  byId("TMissing").innerHTML = [
+    ["N","Noord ontbreekt"],["O","Oost ontbreekt"],["Z","Zuid ontbreekt"],["W","West ontbreekt"]
+  ].map(([v,l]) => optionHtml(v,l,v === "N")).join("");
+  byId("RotondeTakken").innerHTML = ["3","4","5","6"].map(v => optionHtml(v,`${v}-tak`,v === "4")).join("");
+  byId("AantalDeelnemers").innerHTML = [2,3,4,5,6].map(v => optionHtml(String(v),String(v),v === 4)).join("");
+}
+
+function collectCurrentItem(){
+  const item = {};
+  generalFields.forEach(id => item[id] = getFieldValue(id));
+  item.participants = collectParticipants();
+  item.pairRelevance = collectPairRelevance();
+  item.interactions = collectInteractions();
+  item._updatedAt = new Date().toISOString();
+  item._appVersion = EXPORT_VERSION;
+  return item;
+}
+
+function participantDirectionRank(dir){
+  const rank = { Z: 0, ZW: 1, W: 2, NW: 3, N: 4, NO: 5, O: 6, ZO: 7 };
+  return Object.prototype.hasOwnProperty.call(rank, dir) ? rank[dir] : 99;
+}
+
+function normalizeParticipantsForNumbering(participants){
+  const type = byId("KruispuntType")?.value || "kruispunt_4arm";
+  const normalized = (participants || []).map((p, idx) => {
+    const dir = nearestArmCode(p.benadering_code || 'Z', type);
+    return {
+      ...p,
+      _originalIndex: idx,
+      _dir_norm: dir,
+      _status_norm: p.rotonde_status || ''
+    };
+  });
+
+  normalized.sort((a, b) => {
+    const rankDelta = participantDirectionRank(a._dir_norm) - participantDirectionRank(b._dir_norm);
+    if (rankDelta !== 0) return rankDelta;
+    const statusDelta = String(a._status_norm).localeCompare(String(b._status_norm), 'nl');
+    if (statusDelta !== 0) return statusDelta;
+    const exitDelta = String(a.uitrit_code || '').localeCompare(String(b.uitrit_code || ''), 'nl');
+    if (exitDelta !== 0) return exitDelta;
+    return a._originalIndex - b._originalIndex;
+  });
+
+  return normalized.map((p, idx) => ({
+    veh_id: idx + 1,
+    roltype: p.roltype || '',
+    intentie: p.intentie || '',
+    benadering_code: p.benadering_code || '',
+    positie_code: p.positie_code || '',
+    rotonde_status: p.rotonde_status || '',
+    uitrit_code: p.uitrit_code || ''
+  }));
+}
+
+function collectParticipants(){
+  const n = parseInt(byId("AantalDeelnemers").value || "0", 10);
+  const arr = [];
+  for (let k=1;k<=n;k++) {
+    arr.push({
+      veh_id: k,
+      roltype: getFieldValue(`veh_${k}_rol`),
+      intentie: getFieldValue(`veh_${k}_int`),
+      benadering_code: getFieldValue(`veh_${k}_ben`),
+      positie_code: getFieldValue(`veh_${k}_pos`),
+      rotonde_status: getFieldValue(`veh_${k}_rot`),
+      uitrit_code: getFieldValue(`veh_${k}_uit`)
+    });
+  }
+  return normalizeParticipantsForNumbering(arr);
+}
+
+function collectPairRelevance(){
+  const n = parseInt(byId("AantalDeelnemers").value || "0", 10);
+  return pairsUpTo(n).map(({i,j}) => ({
+    i, j,
+    voorrang_relevant: getFieldValue(`pair_rel_${i}_${j}`) || "",
+    relevantie_toelichting: ""
+  }));
+}
+
+function collectInteractions(){
+  const relevance = collectPairRelevance().filter(x => x.voorrang_relevant === "ja");
+  return relevance.map(({i,j}) => ({
+    i, j,
+    winnaar: getFieldValue(`pair_win_${i}_${j}`) || "",
+    oorzaak_primair: getFieldValue(`pair_primary_${i}_${j}`) || "",
+    oorzaken: getMultiSelectValues(`pair_causes_${i}_${j}`),
+    toelichting: ""
+  }));
+}
+
+function getMultiSelectValues(id){
+  const el = byId(id);
+  if (!el) return [];
+  return Array.from(el.selectedOptions).map(o => o.value);
+}
+
+function loadItemIntoForm(item){
+  generalFields.forEach(id => setFieldValue(id, item[id]));
+  if ((!item.AantalDeelnemers || String(item.AantalDeelnemers).trim() === '') && Array.isArray(item.participants)) {
+    setFieldValue("AantalDeelnemers", String(item.participants.length || 0));
+  }
+  renderGeometryControls();
+  renderParticipants(item.participants || []);
+  renderPairRelevance(item.pairRelevance || []);
+  renderRelevantInteractions(item.interactions || []);
+  editingItemId = item.Opgavecode || null;
+  currentStep = 0;
+  saveDraft();
+  updateWizard();
+  refreshSummary();
+}
+
+function resetForm(){
+  byId("itemForm").reset();
+  editingItemId = null;
+  currentStep = 0;
+  initStaticControls();
+  renderGeometryControls();
+  renderParticipants([]);
+  renderPairRelevance([]);
+  renderRelevantInteractions([]);
+  clearDraft();
+  updateWizard();
+  refreshSummary();
+}
+
+function startNewItem(){
+  const current = collectCurrentItem();
+  const filled = current.Opgavecode || current.Vraagstam || current.participants.some(p => p.roltype || p.intentie || p.benadering_code);
+  if (filled && !confirm("Start a new item and clear the current form?")) return;
+  resetForm();
+}
+function clearCurrentForm(){
+  const current = collectCurrentItem();
+  const filled = current.Opgavecode || current.Vraagstam || current.participants.some(p => p.roltype || p.intentie || p.benadering_code);
+  if (filled && !confirm("Clear the current form? Unsaved changes in the form will be lost.")) return;
+  resetForm();
+}
+
+function renderGeometryControls(){
+  const type = byId("KruispuntType").value;
+  byId("tMissingWrap").classList.toggle("hidden", type !== "t_splitsing");
+  byId("rotondeTakkenWrap").classList.toggle("hidden", type !== "rotonde");
+  refreshPreview();
+}
+
+function directionChoices(){
+  const type = byId("KruispuntType").value;
+  if (type === "rotonde" || type === "y_splitsing") return richtingen8;
+  return richtingen4;
+}
+
+
+let activeHoverPair = null;
+
+function refreshPreview(){
+  window.requestAnimationFrame(renderJunctionPreview);
+}
+
+function getArmDefinitions(type){
+  if (type === "t_splitsing") {
+    const missing = byId("TMissing")?.value || "N";
+    return [
+      { code: "N", angle: -Math.PI / 2 },
+      { code: "O", angle: 0 },
+      { code: "Z", angle: Math.PI / 2 },
+      { code: "W", angle: Math.PI }
+    ].filter(arm => arm.code !== missing);
+  }
+  if (type === "y_splitsing") {
+    return [
+      { code: "Z", angle: Math.PI / 2 },
+      { code: "NO", angle: -Math.PI * 0.3 },
+      { code: "NW", angle: -Math.PI * 0.7 }
+    ];
+  }
+  if (type === "rotonde") {
+    const count = Math.max(3, Math.min(6, parseInt(byId("RotondeTakken")?.value || "4", 10)));
+    const codeSets = {
+      3: ["Z", "NO", "NW"],
+      4: ["Z", "W", "N", "O"],
+      5: ["Z", "ZW", "NW", "NO", "O"],
+      6: ["Z", "ZW", "NW", "N", "NO", "ZO"]
+    };
+    const codes = codeSets[count] || codeSets[4];
+    const startAngle = Math.PI / 2;
+    const step = (Math.PI * 2) / count;
+    return codes.map((code, idx) => ({ code, angle: startAngle + idx * step }));
+  }
+  return [
+    { code: "N", angle: -Math.PI / 2 },
+    { code: "O", angle: 0 },
+    { code: "Z", angle: Math.PI / 2 },
+    { code: "W", angle: Math.PI }
+  ];
+}
+
+function getCompassLayout(type){
+  return getArmDefinitions(type).map(arm => arm.code);
+}
+
+function directionToAngle(dir, type = byId("KruispuntType")?.value || "kruispunt_4arm"){
+  const defs = getArmDefinitions(type);
+  const exact = defs.find(arm => arm.code === dir);
+  if (exact) return exact.angle;
+  const fallbackMap = {
+    N: -Math.PI/2,
+    NO: -Math.PI/4,
+    O: 0,
+    ZO: Math.PI/4,
+    Z: Math.PI/2,
+    ZW: 3*Math.PI/4,
+    W: Math.PI,
+    NW: -3*Math.PI/4
+  };
+  return fallbackMap[dir] ?? -Math.PI/2;
+}
+
+function nearestArmCode(dir, type = byId("KruispuntType")?.value || "kruispunt_4arm"){
+  const defs = getArmDefinitions(type);
+  if (!defs.length) return dir;
+  if (defs.some(arm => arm.code === dir)) return dir;
+  const target = directionToAngle(dir, 'kruispunt_4arm');
+  let best = defs[0];
+  let bestDelta = Infinity;
+  defs.forEach(arm => {
+    const delta = Math.abs(Math.atan2(Math.sin(arm.angle - target), Math.cos(arm.angle - target)));
+    if (delta < bestDelta) {
+      bestDelta = delta;
+      best = arm;
+    }
+  });
+  return best.code;
+}
+
+function orderedTangentialOffsets(count, dir, span){
+  if (count <= 1) return [0];
+  const step = count === 1 ? 0 : span / (count - 1);
+  const startMap = {
+    Z: span / 2,
+    W: span / 2,
+    N: -span / 2,
+    O: -span / 2,
+    NO: -span / 2,
+    ZO: -span / 2,
+    ZW: span / 2,
+    NW: span / 2
+  };
+  const directionMap = {
+    Z: -1,
+    W: -1,
+    N: 1,
+    O: 1,
+    NO: 1,
+    ZO: 1,
+    ZW: -1,
+    NW: -1
+  };
+  const start = Object.prototype.hasOwnProperty.call(startMap, dir) ? startMap[dir] : -span / 2;
+  const direction = Object.prototype.hasOwnProperty.call(directionMap, dir) ? directionMap[dir] : 1;
+  return Array.from({ length: count }, (_, idx) => start + direction * idx * step);
+}
+
+function getLiteralLaneAnchor(dir, roadHalfWidth, status){
+  if (status === 'op_rotonde') return 0;
+  const laneInset = Math.max(8, roadHalfWidth * 0.38);
+  const literalMap = {
+    Z: -laneInset,
+    W: -laneInset,
+    N: -laneInset,
+    O: -laneInset
+  };
+  return Object.prototype.hasOwnProperty.call(literalMap, dir) ? literalMap[dir] : 0;
+}
+
+
+function getPreviewParticipantPoints(participants, width, height){
+  const type = byId("KruispuntType")?.value || "kruispunt_4arm";
+  const cx = width / 2;
+  const cy = height / 2;
+  const outer = Math.min(width, height) * 0.38;
+  const roundaboutRadius = Math.min(width, height) * 0.16;
+  const roadHalfWidth = type === 'rotonde' ? 32 : 36;
+  const points = {};
+  const normalized = normalizeParticipantsForNumbering(participants).map((p, idx) => {
+    const id = Number(p.veh_id || idx + 1);
+    let dir = nearestArmCode(p.benadering_code || "N", type);
+    if (type === "t_splitsing" && dir === (byId("TMissing")?.value || "N")) {
+      dir = getCompassLayout(type)[0] || "O";
+    }
+    const status = p.rotonde_status || "";
+    let r = outer;
+    if (type === "rotonde") {
+      if (status === "op_rotonde") r = roundaboutRadius + 4;
+      else if (status === "afrijdend") r = (roundaboutRadius + outer) / 2;
+    }
+    return {
+      ...p,
+      _id: id,
+      _dir: dir,
+      _status: status,
+      _radius: r,
+      _angle: directionToAngle(dir, type)
+    };
+  });
+
+  const groups = {};
+  normalized.forEach(p => {
+    const key = type === 'rotonde'
+      ? `${p._dir}|${p._status}`
+      : `${p._dir}`;
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(p);
+  });
+
+  Object.values(groups).forEach(group => {
+    const dir = group[0]._dir;
+    const angle = group[0]._angle;
+    const status = group[0]._status;
+    const tangentX = -Math.sin(angle);
+    const tangentY = Math.cos(angle);
+    const radialX = Math.cos(angle);
+    const radialY = Math.sin(angle);
+    const laneAnchor = getLiteralLaneAnchor(dir, roadHalfWidth, status);
+    const laneSpacing = type === 'rotonde' ? 22 : 20;
+
+    if (type === 'rotonde' && status === 'op_rotonde') {
+      const direction = -1;
+      group.forEach((p, idx) => {
+        const circleAngle = angle + direction * idx * 0.20;
+        points[p._id] = {
+          x: cx + Math.cos(circleAngle) * (roundaboutRadius + 4),
+          y: cy + Math.sin(circleAngle) * (roundaboutRadius + 4),
+          angle: circleAngle,
+          dir,
+          status,
+          exitDir: p.uitrit_code || "",
+          arrowOffset: idx
+        };
+      });
+      return;
+    }
+
+    group.forEach((p, idx) => {
+      const radialOffset = idx * laneSpacing;
+      const baseRadius = p._radius + radialOffset;
+      points[p._id] = {
+        x: cx + radialX * baseRadius + tangentX * laneAnchor,
+        y: cy + radialY * baseRadius + tangentY * laneAnchor,
+        angle,
+        dir,
+        status,
+        exitDir: p.uitrit_code || "",
+        arrowOffset: idx
+      };
+    });
+  });
+  return points;
+}
+
+
+function getActivePairIds(){
+  if (!activeHoverPair) return [];
+  return String(activeHoverPair).split("_").map(x => parseInt(x, 10)).filter(Boolean);
+}
+
+function setHoverPair(pair){
+  activeHoverPair = pair || null;
+  document.querySelectorAll('.pair-card, .interaction-card').forEach(card => {
+    card.classList.toggle('is-hovered', !!activeHoverPair && card.dataset.pair === activeHoverPair);
+  });
+  const label = byId('previewPairLabel');
+  if (label) label.textContent = activeHoverPair ? `Actief paar ${activeHoverPair.replace('_','-')}` : 'Geen actief paar';
+  refreshPreview();
+}
+
+function attachPairHoverHandlers(container){
+  if (!container) return;
+  container.querySelectorAll('[data-pair]').forEach(card => {
+    card.addEventListener('mouseenter', () => setHoverPair(card.dataset.pair));
+    card.addEventListener('mouseleave', () => setHoverPair(null));
+    card.addEventListener('focusin', () => setHoverPair(card.dataset.pair));
+    card.addEventListener('focusout', () => setHoverPair(null));
+  });
+}
+
+function drawRoadArm(ctx, cx, cy, angle, inner, outer, halfWidth){
+  const px = -Math.sin(angle);
+  const py = Math.cos(angle);
+  const ix = cx + Math.cos(angle) * inner;
+  const iy = cy + Math.sin(angle) * inner;
+  const ox = cx + Math.cos(angle) * outer;
+  const oy = cy + Math.sin(angle) * outer;
+  ctx.beginPath();
+  ctx.moveTo(ix + px * halfWidth, iy + py * halfWidth);
+  ctx.lineTo(ox + px * halfWidth, oy + py * halfWidth);
+  ctx.lineTo(ox - px * halfWidth, oy - py * halfWidth);
+  ctx.lineTo(ix - px * halfWidth, iy - py * halfWidth);
+  ctx.closePath();
+  ctx.fill();
+}
+
+
+function normalizeAngle(angle){
+  while (angle <= -Math.PI) angle += Math.PI * 2;
+  while (angle > Math.PI) angle -= Math.PI * 2;
+  return angle;
+}
+
+function getApproachLaneAnchor(dir, roadHalfWidth){
+  return getLiteralLaneAnchor(dir, roadHalfWidth, '');
+}
+
+function getOutgoingLaneAnchor(dir, roadHalfWidth, side){
+  const rightAnchor = -getLiteralLaneAnchor(dir, roadHalfWidth, '');
+  return side === 'left' ? -rightAnchor : rightAnchor;
+}
+
+function getArmPoint(cx, cy, dir, radius, laneAnchor, type){
+  const angle = directionToAngle(dir, type);
+  const tangentX = -Math.sin(angle);
+  const tangentY = Math.cos(angle);
+  const radialX = Math.cos(angle);
+  const radialY = Math.sin(angle);
+  return {
+    x: cx + radialX * radius + tangentX * laneAnchor,
+    y: cy + radialY * radius + tangentY * laneAnchor,
+    angle,
+    tangentX,
+    tangentY,
+    radialX,
+    radialY
+  };
+}
+
+
+function normalizeIntentCode(value){
+  const txt = String(value || '').trim().toLowerCase();
+  if (!txt) return '';
+  if (txt.includes('rechtdoor') || txt.includes('straight')) return 'straight';
+  if (txt.includes('links') || txt.includes('left')) return 'left';
+  if (txt.includes('rechts') || txt.includes('right')) return 'right';
+  return '';
+}
+
+function getArrowRuleForFourArm(startDir, intentCode){
+  const map = {
+    Z: {
+      left: { targetDir: 'W', laneSide: 'right', curved: true },
+      right: { targetDir: 'O', laneSide: 'right', curved: true },
+      straight: { targetDir: 'N', laneSide: 'right', curved: false }
+    },
+    W: {
+      left: { targetDir: 'N', laneSide: 'right', curved: true },
+      right: { targetDir: 'Z', laneSide: 'right', curved: true },
+      straight: { targetDir: 'O', laneSide: 'right', curved: false }
+    },
+    N: {
+      left: { targetDir: 'O', laneSide: 'right', curved: true },
+      right: { targetDir: 'W', laneSide: 'right', curved: true },
+      straight: { targetDir: 'Z', laneSide: 'right', curved: false }
+    },
+    O: {
+      left: { targetDir: 'Z', laneSide: 'right', curved: true },
+      right: { targetDir: 'N', laneSide: 'right', curved: true },
+      straight: { targetDir: 'W', laneSide: 'right', curved: false }
+    }
+  };
+  return map[startDir]?.[intentCode] || null;
+}
+
+function getArrowRuleForT(startDir, intentCode, missingDir){
+  const map = {
+    N: {
+      stem: 'Z',
+      stemTurns: { left: 'W', right: 'O' },
+      branchRules: {
+        O: { left: 'Z', straight: 'W' },
+        W: { right: 'Z', straight: 'O' }
+      }
+    },
+    Z: {
+      stem: 'N',
+      stemTurns: { left: 'O', right: 'W' },
+      branchRules: {
+        O: { right: 'N', straight: 'W' },
+        W: { left: 'N', straight: 'O' }
+      }
+    },
+    O: {
+      stem: 'W',
+      stemTurns: { left: 'Z', right: 'N' },
+      branchRules: {
+        N: { left: 'W', straight: 'Z' },
+        Z: { right: 'W', straight: 'N' }
+      }
+    },
+    W: {
+      stem: 'O',
+      stemTurns: { left: 'N', right: 'Z' },
+      branchRules: {
+        N: { right: 'O', straight: 'Z' },
+        Z: { left: 'O', straight: 'N' }
+      }
+    }
+  };
+  const spec = map[missingDir];
+  if (!spec) return null;
+  if (startDir === spec.stem) {
+    const target = spec.stemTurns[intentCode];
+    return target ? { targetDir: target, laneSide: 'right', curved: true } : null;
+  }
+  const target = spec.branchRules[startDir]?.[intentCode];
+  if (!target) return null;
+  return { targetDir: target, laneSide: 'right', curved: intentCode !== 'straight' };
+}
+
+function getArrowRuleForY(startDir, intentCode){
+  const map = {
+    NO: {
+      left: { targetDir: 'Z', laneSide: 'left', curved: true },
+      right: { targetDir: 'NW', laneSide: 'right', curved: true }
+    },
+    Z: {
+      left: { targetDir: 'NW', laneSide: 'right', curved: true },
+      right: { targetDir: 'NO', laneSide: 'right', curved: true }
+    },
+    NW: {
+      left: { targetDir: 'NO', laneSide: 'right', curved: true },
+      right: { targetDir: 'Z', laneSide: 'right', curved: true }
+    }
+  };
+  return map[startDir]?.[intentCode] || null;
+}
+
+function getNextRoundaboutArm(dir, type = 'rotonde'){
+  const defs = getArmDefinitions(type);
+  const codes = defs.map(d => d.code);
+  if (!codes.length) return dir;
+  const idx = codes.indexOf(dir);
+  if (idx === -1) return codes[0];
+  return codes[(idx + 1) % codes.length];
+}
+
+function getArrowRule(participant, type){
+  const startDir = nearestArmCode(participant.benadering_code || 'Z', type);
+  const intentCode = normalizeIntentCode(participant.intentie || '');
+  if (type === 'rotonde') {
+    const status = safeLower(participant.rotonde_status || '');
+    const rawExit = participant.uitrit_code || '';
+    const exitDir = rawExit ? nearestArmCode(rawExit, type) : '';
+    if (exitDir && exitDir !== startDir) {
+      return { targetDir: exitDir, laneSide: 'right', curved: true, roundabout: true, roundaboutMode: 'full' };
+    }
+    if (status === 'afrijdend') {
+      return { targetDir: startDir, laneSide: 'right', curved: false, roundabout: false, roundaboutMode: 'exit' };
+    }
+    if (status === 'naderend_invoegen') {
+      return { targetDir: getNextRoundaboutArm(startDir, type), laneSide: 'right', curved: true, roundabout: true, roundaboutMode: 'enter' };
+    }
+    if (status === 'op_rotonde') {
+      return { targetDir: getNextRoundaboutArm(startDir, type), laneSide: 'right', curved: true, roundabout: true, roundaboutMode: 'circulate' };
+    }
+    return null;
+  }
+  if (!intentCode) return null;
+  if (type === 'kruispunt_4arm') return getArrowRuleForFourArm(startDir, intentCode);
+  if (type === 't_splitsing') return getArrowRuleForT(startDir, intentCode, byId('TMissing')?.value || 'N');
+  if (type === 'y_splitsing') return getArrowRuleForY(startDir, intentCode);
+  return null;
+}
+
+function drawArrowHead(ctx, fromX, fromY, toX, toY, color){
+  const angle = Math.atan2(toY - fromY, toX - fromX);
+  const size = 7;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(toX, toY);
+  ctx.lineTo(toX - Math.cos(angle - Math.PI / 6) * size, toY - Math.sin(angle - Math.PI / 6) * size);
+  ctx.lineTo(toX - Math.cos(angle + Math.PI / 6) * size, toY - Math.sin(angle + Math.PI / 6) * size);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function strokeArrowPath(ctx, pts, color){
+  if (!pts || pts.length < 2) return;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.stroke();
+  const tail = pts[pts.length - 2];
+  const head = pts[pts.length - 1];
+  drawArrowHead(ctx, tail.x, tail.y, head.x, head.y, color);
+}
+
+function cubicPoint(t, p0, p1, p2, p3){
+  const mt = 1 - t;
+  return {
+    x: mt*mt*mt*p0.x + 3*mt*mt*t*p1.x + 3*mt*t*t*p2.x + t*t*t*p3.x,
+    y: mt*mt*mt*p0.y + 3*mt*mt*t*p1.y + 3*mt*t*t*p2.y + t*t*t*p3.y
+  };
+}
+
+function catmullRomPoint(t, p0, p1, p2, p3){
+  const t2 = t * t;
+  const t3 = t2 * t;
+  return {
+    x: 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2*p0.x - 5*p1.x + 4*p2.x - p3.x) * t2 + (-p0.x + 3*p1.x - 3*p2.x + p3.x) * t3),
+    y: 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2*p0.y - 5*p1.y + 4*p2.y - p3.y) * t2 + (-p0.y + 3*p1.y - 3*p2.y + p3.y) * t3)
+  };
+}
+
+function drawSmoothPolylineArrow(ctx, points, color){
+  if (!points || points.length < 2) return;
+  const dense = [points[0]];
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[i - 1] || points[i];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const p3 = points[i + 2] || p2;
+    const steps = i === points.length - 2 ? 16 : 12;
+    for (let s = 1; s <= steps; s++) {
+      dense.push(catmullRomPoint(s / steps, p0, p1, p2, p3));
+    }
+  }
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(dense[0].x, dense[0].y);
+  for (let i = 1; i < dense.length; i++) ctx.lineTo(dense[i].x, dense[i].y);
+  ctx.stroke();
+  const head = dense[dense.length - 1];
+  const tail = dense[Math.max(0, dense.length - 6)];
+  drawArrowHead(ctx, tail.x, tail.y, head.x, head.y, color);
+}
+
+function drawSmoothTurnArrow(ctx, start, end, startDir, endDir, color, bend = 0.34){
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const dist = Math.hypot(dx, dy);
+  const handle = Math.max(22, Math.min(70, dist * bend));
+  const cp1 = { x: start.x + startDir.x * handle, y: start.y + startDir.y * handle };
+  const cp2 = { x: end.x - endDir.x * handle, y: end.y - endDir.y * handle };
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(start.x, start.y);
+  ctx.bezierCurveTo(cp1.x, cp1.y, cp2.x, cp2.y, end.x, end.y);
+  ctx.stroke();
+  const tail = cubicPoint(0.92, start, cp1, cp2, end);
+  drawArrowHead(ctx, tail.x, tail.y, end.x, end.y, color);
+}
+
+function drawRoundaboutArrow(ctx, start, end, point, targetDir, cx, cy, baseTrackRadius, roadHalfWidth, color, mode = 'full'){
+  const startAngle = point.angle;
+  const laneOffset = getApproachLaneAnchor(point.dir, roadHalfWidth) * 0.9;
+  const outgoingLaneOffset = getOutgoingLaneAnchor(targetDir, roadHalfWidth, 'right') * 0.9;
+  const arrowLaneOffset = (point.arrowOffset || 0) * 7;
+  const trackRadius = baseTrackRadius + arrowLaneOffset;
+  const startDir = { x: -Math.cos(startAngle), y: -Math.sin(startAngle) };
+  const endDir = { x: Math.cos(end.angle), y: Math.sin(end.angle) };
+
+  const baseEntry = getArmPoint(cx, cy, point.dir, trackRadius, laneOffset, 'rotonde');
+  const baseExit = getArmPoint(cx, cy, targetDir, trackRadius, outgoingLaneOffset, 'rotonde');
+  const roadEntry = getArmPoint(cx, cy, point.dir, trackRadius + 34, laneOffset, 'rotonde');
+  const roadExit = getArmPoint(cx, cy, targetDir, trackRadius + 34, outgoingLaneOffset, 'rotonde');
+
+  const arcStartAngle = Math.atan2(baseEntry.y - cy, baseEntry.x - cx);
+  const arcEndAngle = Math.atan2(baseExit.y - cy, baseExit.x - cx);
+  let delta = arcStartAngle - arcEndAngle;
+  while (delta <= 0) delta += Math.PI * 2;
+
+  const arcPts = [];
+  const steps = Math.max(14, Math.ceil(delta / (Math.PI / 18)));
+  for (let i = 0; i <= steps; i++) {
+    const a = arcStartAngle - delta * (i / steps);
+    arcPts.push({ x: cx + Math.cos(a) * trackRadius, y: cy + Math.sin(a) * trackRadius });
+  }
+
+  const preEntry = {
+    x: start.x + startDir.x * 40,
+    y: start.y + startDir.y * 40
+  };
+  const postExit = {
+    x: end.x - endDir.x * 34,
+    y: end.y - endDir.y * 34
+  };
+
+  if (mode === 'enter') {
+    drawSmoothPolylineArrow(ctx, [start, preEntry, roadEntry, ...arcPts.slice(0, Math.max(4, Math.floor(arcPts.length * 0.45)))], color);
+    return;
+  }
+  if (mode === 'circulate') {
+    const startCircle = { x: start.x, y: start.y };
+    drawSmoothPolylineArrow(ctx, [startCircle, ...arcPts.slice(1, Math.max(5, Math.floor(arcPts.length * 0.55)))], color);
+    return;
+  }
+
+  const points = [start, preEntry, roadEntry, ...arcPts, roadExit, postExit, end];
+  drawSmoothPolylineArrow(ctx, points, color);
+}
+
+function drawIntentArrows(ctx, participants, pts, type, roadHalfWidth, roundaboutRadius, cx, cy, inner){
+  const color = '#6c7f95';
+  const drawable = participants
+    .map((p, idx) => ({
+      participant: p,
+      id: Number(p.veh_id || idx + 1),
+      point: pts[Number(p.veh_id || idx + 1)],
+      rule: getArrowRule(p, type)
+    }))
+    .filter(entry => entry.point && entry.rule);
+
+  const routeGroups = {};
+  drawable.forEach(entry => {
+    const routeKey = `${nearestArmCode(entry.participant.benadering_code || '', type)}|${entry.rule.targetDir}|${entry.rule.roundabout ? 'rotonde' : (entry.rule.curved ? 'bocht' : 'rechtdoor')}`;
+    routeGroups[routeKey] = routeGroups[routeKey] || [];
+    routeGroups[routeKey].push(entry);
+  });
+
+  drawable.forEach(({participant: p, point, rule}) => {
+    const routeKey = `${nearestArmCode(p.benadering_code || '', type)}|${rule.targetDir}|${rule.roundabout ? 'rotonde' : (rule.curved ? 'bocht' : 'rechtdoor')}`;
+    const siblings = routeGroups[routeKey] || [];
+    const siblingIndex = siblings.findIndex(x => Number(x.id) === Number(p.veh_id));
+    const centeredOffset = siblingIndex - (siblings.length - 1) / 2;
+    const perpX = Math.sin(point.angle);
+    const perpY = -Math.cos(point.angle);
+    const lateral = centeredOffset * 6;
+    const start = {
+      x: point.x - Math.cos(point.angle) * 14 + perpX * lateral,
+      y: point.y - Math.sin(point.angle) * 14 + perpY * lateral
+    };
+
+    if (rule.roundabout) {
+      const endBase = getArmPoint(cx, cy, rule.targetDir, inner + 42, getOutgoingLaneAnchor(rule.targetDir, roadHalfWidth, rule.laneSide), type);
+      const end = {
+        ...endBase,
+        x: endBase.x + Math.sin(endBase.angle) * lateral,
+        y: endBase.y - Math.cos(endBase.angle) * lateral
+      };
+      const pointForArrow = { ...point, x: point.x + perpX * lateral, y: point.y + perpY * lateral, arrowOffset: centeredOffset };
+      drawRoundaboutArrow(ctx, start, end, pointForArrow, rule.targetDir, cx, cy, roundaboutRadius + 10, roadHalfWidth, color, rule.roundaboutMode || 'full');
+      return;
+    }
+
+    const endBase = getArmPoint(cx, cy, rule.targetDir, inner + 36, getOutgoingLaneAnchor(rule.targetDir, roadHalfWidth, rule.laneSide), type);
+    const end = {
+      ...endBase,
+      x: endBase.x + Math.sin(endBase.angle) * lateral,
+      y: endBase.y - Math.cos(endBase.angle) * lateral
+    };
+    if (!rule.curved) {
+      strokeArrowPath(ctx, [start, end], color);
+      return;
+    }
+
+    const startDir = { x: -Math.cos(point.angle), y: -Math.sin(point.angle) };
+    const endDir = { x: Math.cos(end.angle), y: Math.sin(end.angle) };
+    const bend = type === 'y_splitsing' ? 0.42 : 0.36;
+    drawSmoothTurnArrow(ctx, start, end, startDir, endDir, color, bend);
+  });
+}
+
+function fitPreviewCanvas(canvas){
+  const cssWidth = Math.max(400, Math.min(480, Math.round(canvas.clientWidth || 440)));
+  if (canvas.width !== cssWidth || canvas.height !== cssWidth) {
+    canvas.width = cssWidth;
+    canvas.height = cssWidth;
+  }
+}
+
+function renderJunctionPreview(){
+  const canvas = byId('junctionCanvas');
+  if (!canvas) return;
+  fitPreviewCanvas(canvas);
+  const ctx = canvas.getContext('2d');
+  const width = canvas.width;
+  const height = canvas.height;
+  const cx = width / 2;
+  const cy = height / 2;
+  const type = byId('KruispuntType')?.value || 'kruispunt_4arm';
+  const armDefs = getArmDefinitions(type);
+  const arms = armDefs.map(arm => arm.code);
+  const roadHalfWidth = type === 'rotonde' ? 32 : 36;
+  const inner = type === 'rotonde' ? 74 : 18;
+  const outer = Math.min(width, height) * 0.48;
+  const roundaboutRadius = 48;
+  const activeIds = getActivePairIds();
+  const participants = collectParticipants();
+  const pts = getPreviewParticipantPoints(participants, width, height);
+  const legend = byId('previewLegend');
+
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = '#f6f9fc';
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.fillStyle = '#d8e1ea';
+  armDefs.forEach(arm => drawRoadArm(ctx, cx, cy, arm.angle, inner, outer, roadHalfWidth));
+
+  if (type === 'kruispunt_4arm' || type === 't_splitsing') {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(cx - roadHalfWidth, cy - roadHalfWidth, roadHalfWidth * 2, roadHalfWidth * 2);
+  } else if (type === 'y_splitsing') {
+    ctx.beginPath();
+    ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+  } else if (type === 'rotonde') {
+    ctx.beginPath();
+    ctx.arc(cx, cy, roundaboutRadius + roadHalfWidth, 0, Math.PI * 2);
+    ctx.fillStyle = '#d8e1ea';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, cy, roundaboutRadius - roadHalfWidth + 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#f6f9fc';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, cy, roundaboutRadius - 18, 0, Math.PI * 2);
+    ctx.fillStyle = '#eaf1d8';
+    ctx.fill();
+  }
+
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  armDefs.forEach(arm => {
+    const angle = arm.angle;
+    const x1 = cx + Math.cos(angle) * inner;
+    const y1 = cy + Math.sin(angle) * inner;
+    const x2 = cx + Math.cos(angle) * outer;
+    const y2 = cy + Math.sin(angle) * outer;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  });
+
+  drawIntentArrows(ctx, participants, pts, type, roadHalfWidth, roundaboutRadius, cx, cy, inner);
+
+  participants.forEach((p, idx) => {
+    const id = Number(p.veh_id || idx + 1);
+    const point = pts[id];
+    if (!point) return;
+    const isActive = activeIds.includes(id);
+    ctx.beginPath();
+    ctx.fillStyle = isActive ? '#a23a37' : '#1e4f8a';
+    ctx.arc(point.x, point.y, isActive ? 10 : 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 11px Arial';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(id), point.x, point.y + 0.5);
+  });
+
+  ctx.fillStyle = '#687785';
+  ctx.font = '12px Arial';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  arms.forEach(dir => {
+    const a = directionToAngle(dir);
+    ctx.fillText(dir, cx + Math.cos(a) * (outer - 18), cy + Math.sin(a) * (outer - 18));
+  });
+
+  if (legend) {
+    const geometryLabel = ({kruispunt_4arm:'4-arm intersection', t_splitsing:'T-junction', y_splitsing:'Y-junction', rotonde:'Roundabout'})[type] || type;
+    legend.textContent = activeIds.length
+      ? `${geometryLabel}. Deelnemers ${activeIds.join(' en ')} zijn rood gemarkeerd.`
+      : `${geometryLabel}. De preview gebruikt letterlijke plaatsing op de rijstroken in de tekening; beweeg over een paar in stap 4 of 5 om de actieve deelnemers te markeren.`;
+  }
+}
+
+function renderParticipants(existing = []){
+  const n = parseInt(byId("AantalDeelnemers").value || "0", 10);
+  const dirs = directionChoices();
+  const normalizedExisting = normalizeParticipantsForNumbering(existing || []);
+  const html = [];
+  for (let k=1;k<=n;k++) {
+    const row = normalizedExisting.find(x => String(x.veh_id) === String(k)) || {};
+    html.push(`
+      <div class="participant-card">
+        <div class="participant-head">
+          <div><strong>Deelnemer ${k}</strong><div class="small-note">Elke deelnemer is een verkeersdeelnemer, geen richting.</div></div>
+          <span class="pill">ID ${k}</span>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label>Role type</label>
+            <select id="veh_${k}_rol">${roltypen.map(v => optionHtml(v, roltypen_en[v] || v, v === row.roltype)).join("")}</select>
+          </div>
+          <div class="field">
+            <label>Intention</label>
+            <select id="veh_${k}_int">${intenties.map(v => optionHtml(v,v,v === row.intentie)).join("")}</select>
+          </div>
+          <div class="field">
+            <label>Approach direction</label>
+            <select id="veh_${k}_ben">${dirs.map(v => optionHtml(v.value,v.label,v.value === row.benadering_code)).join("")}</select>
+          </div>
+          <div class="field">
+            <label>Position</label>
+            <select id="veh_${k}_pos">${posities.map(([lab,val]) => optionHtml(val,lab,val === row.positie_code)).join("")}</select>
+          </div>
+          <div class="field ${byId("KruispuntType").value === "rotonde" ? "" : "hidden"}">
+            <label>Roundabout status</label>
+            <select id="veh_${k}_rot">${["","naderend_invoegen","op_rotonde","afrijdend"].map(v => optionHtml(v,v,v === row.rotonde_status)).join("")}</select>
+          </div>
+          <div class="field ${byId("KruispuntType").value === "rotonde" ? "" : "hidden"}">
+            <label>Uitrijrichting (indien de deelnemer de rotonde verlaat)</label>
+            <select id="veh_${k}_uit">${richtingen8.map(v => optionHtml(v.value,v.label,v.value === row.uitrit_code)).join("")}</select>
+          </div>
+        </div>
+      </div>
+    `);
+  }
+  byId("participantsContainer").innerHTML = html.join("");
+  byId("participantsContainer").querySelectorAll("select").forEach(el => el.addEventListener("change", () => {
+    renderPairRelevance(collectPairRelevance());
+    renderRelevantInteractions(collectInteractions());
+    saveDraft();
+    refreshSummary();
+    refreshPreview();
+  }));
+  refreshPreview();
+}
+
+function participantSummaryText(p){
+  const role = roltypen_en[p.roltype] || p.roltype || '—';
+  return `${role} · ${p.benadering_code || '—'} · ${p.intentie || '—'}`;
+}
+
+function renderPairRelevance(existing = []){
+  const n = parseInt(byId("AantalDeelnemers").value || "0", 10);
+  const participants = collectParticipants();
+  const cards = pairsUpTo(n).map(({i,j}) => {
+    const row = existing.find(x => String(x.i) === String(i) && String(x.j) === String(j)) || {};
+    const currentValue = row.voorrang_relevant || "";
+    const statusClass = currentValue === 'ja' ? 'yes' : currentValue === 'nee' ? 'no' : 'unknown';
+    const statusText = currentValue === 'ja' ? 'relevant' : currentValue === 'nee' ? 'no direct priority conflict' : 'nog niet beoordeeld';
+    return `
+      <div class="pair-card" data-pair="${i}_${j}">
+        <div class="pair-head">
+          <div>
+            <strong>Paar ${i}-${j}</strong>
+            <div class="small-note">${escapeHtml(participantSummaryText(participants[i-1] || {}))} ↔ ${escapeHtml(participantSummaryText(participants[j-1] || {}))}</div>
+          </div>
+          <span class="pair-status ${statusClass}">${statusText}</span>
+        </div>
+        <div class="field">
+          <label>Should priority between this pair be assessed?</label>
+          <input type="hidden" id="pair_rel_${i}_${j}" value="${escapeHtml(currentValue)}">
+          <div class="inline-checks">
+            <label class="check-pill ${currentValue === 'ja' ? 'active-yes' : ''}">
+              <input type="checkbox" class="pair-rel-check" data-pair="${i}_${j}" data-value="ja" ${currentValue === 'ja' ? 'checked' : ''}>
+              <span>Ja</span>
+            </label>
+            <label class="check-pill ${currentValue === 'nee' ? 'active-no' : ''}">
+              <input type="checkbox" class="pair-rel-check" data-pair="${i}_${j}" data-value="nee" ${currentValue === 'nee' ? 'checked' : ''}>
+              <span>Nee</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+  byId("pairRelevanceContainer").innerHTML = cards || `<div class="small-note">Er zijn nog geen deelnemerparen.</div>`;
+  attachPairHoverHandlers(byId("pairRelevanceContainer"));
+  byId("pairRelevanceContainer").querySelectorAll(".pair-rel-check").forEach(el => el.addEventListener("change", (e) => {
+    const pair = e.target.dataset.pair;
+    const value = e.target.dataset.value;
+    const hidden = byId(`pair_rel_${pair}`);
+    const pairChecks = Array.from(byId("pairRelevanceContainer").querySelectorAll(`.pair-rel-check[data-pair="${pair}"]`));
+    if (e.target.checked) {
+      pairChecks.forEach(box => {
+        if (box !== e.target) box.checked = false;
+      });
+      hidden.value = value;
+    } else {
+      hidden.value = "";
+    }
+    renderPairRelevance(collectPairRelevance());
+    renderRelevantInteractions(collectInteractions());
+    saveDraft();
+    refreshSummary();
+    refreshPreview();
+  }));
+  refreshPreview();
+}
+
+function suggestCausesForPair(i,j){
+  const ctx = {
+    haaientanden: byId("CTX_Haaientanden").checked,
+    stopstreep: byId("CTX_Stopstreep").checked,
+    uitrit_erf: byId("CTX_UitritErf").checked,
+    onverhard: byId("CTX_Onverhard").checked,
+    vop: byId("CTX_VOP").checked,
+    tekens: byId("CTX_Tekens").checked,
+    verkeerslichten: byId("CTX_Verkeerslichten").checked
+  };
+  const participants = collectParticipants();
+  const rolI = participants[i-1]?.roltype || "";
+  const rolJ = participants[j-1]?.roltype || "";
+  const score = new Array(oorzakenAll.length).fill(0);
+  const bump = (regex, w) => oorzakenAll.forEach((item, idx) => { if (regex.test(item)) score[idx] += w; });
+  if (ctx.haaientanden) bump(/^RVV80: haaientanden/, 50);
+  if (ctx.stopstreep) bump(/^RVV80: stopstreep/, 50);
+  if (ctx.uitrit_erf) bump(/^RVV54:/, 45);
+  if (ctx.onverhard) bump(/^RVV 15\.2A:/, 35);
+  if (ctx.vop) bump(/^RVV49\.2:/, 45);
+  if (ctx.tekens) bump(/^RVV62:/, 25);
+  if (ctx.verkeerslichten) bump(/^RVV68\.|^RVV74\.|^RVV 70\./, 25);
+  if (/^Tram$/.test(rolI) || /^Tram$/.test(rolJ)) { bump(/^RVV 15\.2B:/, 60); bump(/^RVV 18\.3:/, 60); }
+  if (/met signalen/i.test(rolI) || /met signalen/i.test(rolJ)) bump(/^RVV50:/, 70);
+  if (/^Voetganger/.test(rolI) || /^Voetganger/.test(rolJ)) bump(/^RVV1:/, 30);
+  if (/Blind|Moeilijk bewegend|Invalide/i.test(rolI) || /Blind|Moeilijk bewegend|Invalide/i.test(rolJ)) bump(/^RVV49\.1:/, 50);
+  if (/kolonne|Rouwstoet/i.test(rolI) || /kolonne|Rouwstoet/i.test(rolJ)) { bump(/^RVV16:/, 40); bump(/^RVV49\.3:/, 40); }
+  bump(/^RVV 15\.1:/, 10); bump(/^RVV 18\.1:/, 10); bump(/^RVV 18\.2:/, 10);
+  return oorzakenAll.map((value, idx) => ({value, score: score[idx]})).sort((a,b) => b.score - a.score || a.value.localeCompare(b.value,'nl')).map(x => x.value);
+}
+
+function renderRelevantInteractions(existing = []){
+  const relevance = collectPairRelevance().filter(x => x.voorrang_relevant === 'ja');
+  if (!relevance.length) {
+    byId("relevantInteractionsContainer").innerHTML = `<div class="notice warn">Er zijn nog geen relevante paren geselecteerd. Markeer eerst de relevante paren in stap 4.</div>`;
+    setHoverPair(null);
+    refreshPreview();
+    return;
+  }
+  const participants = collectParticipants();
+  const html = relevance.map(row => {
+    const existingRow = existing.find(x => String(x.i) === String(row.i) && String(x.j) === String(row.j)) || {};
+    const suggested = suggestCausesForPair(row.i, row.j);
+    const selectedCauses = existingRow.oorzaken || [];
+    return `
+      <div class="interaction-card" data-pair="${row.i}_${row.j}">
+        <div class="interaction-head">
+          <div>
+            <strong>Relevant pair ${row.i}-${row.j}</strong>
+            <div class="small-note">${escapeHtml(participantSummaryText(participants[row.i-1] || {}))} ↔ ${escapeHtml(participantSummaryText(participants[row.j-1] || {}))}</div>
+          </div>
+          <span class="pair-status yes">priority coded</span>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Who goes first?</label>
+            <select id="pair_win_${row.i}_${row.j}">
+              ${optionHtml("","— choose winner —", !existingRow.winnaar)}
+              ${optionHtml(String(row.i), `deelnemer ${row.i}`, String(existingRow.winnaar) === String(row.i))}
+              ${optionHtml(String(row.j), `deelnemer ${row.j}`, String(existingRow.winnaar) === String(row.j))}
+            </select>
+          </div>
+          <div class="field">
+            <label>Primary cause</label>
+            <select id="pair_primary_${row.i}_${row.j}">
+              ${optionHtml("","— choose primary —", !existingRow.oorzaak_primair)}
+              ${suggested.map(v => optionHtml(v,v,v === existingRow.oorzaak_primair)).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="field" style="margin-top:12px;">
+          <label>Causes (multiple)</label>
+          <select id="pair_causes_${row.i}_${row.j}" multiple size="8">
+            ${suggested.map(v => `<option value="${escapeHtml(v)}" ${selectedCauses.includes(v) ? 'selected' : ''}>${escapeHtml(v)}</option>`).join("")}
+          </select>
+          <div class="small-note">Top suggested causes appear first.</div>
+        </div>
+        
+      </div>
+    `;
+  }).join("");
+  byId("relevantInteractionsContainer").innerHTML = html;
+  attachPairHoverHandlers(byId("relevantInteractionsContainer"));
+  byId("relevantInteractionsContainer").querySelectorAll("select, textarea").forEach(el => el.addEventListener("change", (e) => {
+    const id = e.target.id || "";
+    if (id.startsWith("pair_primary_")) {
+      const suffix = id.replace("pair_primary_", "");
+      const primaryEl = byId(`pair_primary_${suffix}`);
+      const causesEl = byId(`pair_causes_${suffix}`);
+      if (primaryEl && causesEl && primaryEl.value) {
+        const selected = Array.from(causesEl.selectedOptions).map(o => o.value);
+        if (!selected.includes(primaryEl.value)) {
+          Array.from(causesEl.options).forEach(opt => {
+            if (opt.value === primaryEl.value) opt.selected = true;
+          });
+        }
+      }
+    }
+    saveDraft();
+    refreshSummary();
+    refreshPreview();
+  }));
+  refreshPreview();
+}
+
+function validateCurrentItem(){
+  const issues = [];
+  const item = collectCurrentItem();
+  if (!item.Opgavecode) issues.push("Opgavecode is required.");
+  if (item.participants.length < 2) issues.push("Er zijn minimaal 2 deelnemers nodig.");
+  const pairRows = item.pairRelevance;
+  const undecided = pairRows.filter(x => !x.voorrang_relevant);
+  if (undecided.length) issues.push(`${undecided.length} deelnemerpaar/paaren hebben nog geen relevantiebeslissing.`);
+  const relevant = pairRows.filter(x => x.voorrang_relevant === 'ja');
+  relevant.forEach(row => {
+    const found = item.interactions.find(x => String(x.i) === String(row.i) && String(x.j) === String(row.j));
+    if (!found) issues.push(`Relevant pair ${row.i}-${row.j} has no interaction record.`);
+    else {
+      if (!found.winnaar) issues.push(`Relevant pair ${row.i}-${row.j} has no winner selected.`);
+      if (!found.oorzaken.length) issues.push(`Relevant pair ${row.i}-${row.j} has no causes selected.`);
+      if (!found.oorzaak_primair) issues.push(`Relevant pair ${row.i}-${row.j} has no primary cause selected.`);
+      if (found.oorzaak_primair && !found.oorzaken.includes(found.oorzaak_primair)) issues.push(`Primary cause of pair ${row.i}-${row.j} is not included in the multi-cause selection.`);
+    }
+  });
+  return issues;
+}
+
+function renderValidationBox(){
+  const item = collectCurrentItem();
+  const issues = validateCurrentItem();
+  const relevant = item.pairRelevance.filter(x => x.voorrang_relevant === 'ja').length;
+  const irrelevant = item.pairRelevance.filter(x => x.voorrang_relevant === 'nee').length;
+  const unjudged = item.pairRelevance.filter(x => !x.voorrang_relevant).length;
+  const participantsWithoutRelevant = item.participants.filter(p => !item.pairRelevance.some(pr => pr.voorrang_relevant === 'ja' && (String(pr.i) === String(p.veh_id) || String(pr.j) === String(p.veh_id)))).length;
+
+  const html = `
+    <div class="summary-box">
+      <div class="summary-kv">
+        <div><strong>Totaal aantal deelnemers:</strong> ${item.participants.length}</div>
+        <div><strong>Total pairs:</strong> ${item.pairRelevance.length}</div>
+        <div><strong>Relevant pairs:</strong> ${relevant}</div>
+        <div><strong>Non-relevant pairs:</strong> ${irrelevant}</div>
+        <div><strong>Not yet assessed:</strong> ${unjudged}</div>
+        <div><strong>Deelnemers zonder relevante voorrangsrelatie:</strong> ${participantsWithoutRelevant}</div>
+      </div>
+    </div>
+    ${issues.length
+      ? `<div class="notice warn" style="display:block;"><strong>Validation warnings</strong><ul>${issues.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>`
+      : `<div class="notice show" style="display:block;"><strong>Validation status</strong><div>All current required fields for judged pairs are complete.</div></div>`}
+  `;
+  byId("validationBox").innerHTML = html;
+}
+
+function refreshSummary(){
+  const item = collectCurrentItem();
+  const relevant = item.pairRelevance.filter(x => x.voorrang_relevant === 'ja').length;
+  const irrelevant = item.pairRelevance.filter(x => x.voorrang_relevant === 'nee').length;
+  const unjudged = item.pairRelevance.filter(x => !x.voorrang_relevant).length;
+  byId("currentSummary").innerHTML = `
+    <div><strong>Item code</strong><br>${escapeHtml(item.Opgavecode || '—')}</div>
+    <div><strong>Kruispunttype</strong><br>${escapeHtml(item.KruispuntType || '—')}</div>
+    <div><strong>Deelnemers</strong><br>${item.participants.length}</div>
+    <div><strong>Relevant pairs</strong><br>${relevant}</div>
+    <div><strong>Non-relevant pairs</strong><br>${irrelevant}</div>
+    <div><strong>Not yet assessed</strong><br>${unjudged}</div>
+  `;
+
+  const tags = [];
+  if (item.KruispuntType) tags.push(item.KruispuntType);
+  [["CTX_Borden","Borden"],["CTX_Verkeerslichten","Verkeerslichten"],["CTX_Haaientanden","Haaientanden"],["CTX_Stopstreep","Stopstreep"],["CTX_UitritErf","Exit/yard"],["CTX_Onverhard","Onverharde weg"],["CTX_VOP","Voetgangersoversteekplaats"],["CTX_Tekens","Traffic directions"]].forEach(([id,label]) => {
+    if (item[id]) tags.push(label);
+  });
+  tags.push(`${item.participants.length} deelnemers`);
+  if (relevant) tags.push(`${relevant} relevant pairs`);
+  byId("tagBox").innerHTML = tags.map(t => `<span class="pill">${escapeHtml(t)}</span>`).join("") || `<span class="small-note">Nog geen tags.</span>`;
+
+  byId("currentItemBadge").textContent = `Huidig item: ${item.Opgavecode || '—'}`;
+  byId("stepNoteBox").textContent = stepMeta[currentStep].hint;
+  if (currentStep === 5) renderValidationBox();
+  refreshPreview();
+}
+
+function updateWizard(){
+  const steps = Array.from(document.querySelectorAll("[data-step]"));
+  steps.forEach((el, idx) => el.classList.toggle("hidden", idx !== currentStep));
+  byId("stepCounter").textContent = `Stap ${currentStep + 1} van ${stepMeta.length}`;
+  byId("stepTitle").textContent = stepMeta[currentStep].title;
+  byId("stepHint").textContent = stepMeta[currentStep].hint;
+  byId("progressFill").style.width = `${((currentStep + 1) / stepMeta.length) * 100}%`;
+  byId("prevBtn").disabled = currentStep === 0;
+  byId("nextBtn").disabled = currentStep === stepMeta.length - 1;
+
+  const dots = stepMeta.map((s, idx) => {
+    const cls = idx === currentStep ? 'dot active' : idx < currentStep ? 'dot done' : 'dot';
+    return `<button type="button" class="${cls}" onclick="goToStep(${idx})">${idx + 1}. ${escapeHtml(s.title)}</button>`;
+  }).join("");
+  byId("stepDots").innerHTML = dots;
+  refreshSummary();
+}
+
+function saveCurrentItem(){
+  const issues = validateCurrentItem();
+  if (!byId("Opgavecode").value.trim()) {
+    setNotice("Opgavecode is required before saving.", "error");
+    return;
+  }
+  if (issues.length && !confirm(`There are ${issues.length} validation warning(s). Save anyway?`)) return;
+
+  const item = collectCurrentItem();
+  const items = getItems();
+  const existingIndex = items.findIndex(x => x.Opgavecode === item.Opgavecode);
+  if (existingIndex >= 0) items[existingIndex] = item;
+  else items.push(item);
+  setItems(items);
+  saveDraft();
+  editingItemId = item.Opgavecode;
+  renderTable();
+  setNotice(`Item ${item.Opgavecode} saved.`);
+}
+
+function renderTable(){
+  const items = getItems();
+  byId("itemsTableBody").innerHTML = items.map(item => {
+    const relevant = (item.pairRelevance || []).filter(x => x.voorrang_relevant === 'ja').length;
+    return `
+      <tr>
+        <td>${escapeHtml(item.Opgavecode || '')}</td>
+        <td>${escapeHtml(item.NaamCodeur || '')}</td>
+        <td>${escapeHtml(item.KruispuntType || '')}</td>
+        <td>${(item.participants || []).length}</td>
+        <td>${relevant}</td>
+        <td>
+          <button type="button" class="btn-linkish" onclick="editItem('${escapeHtml(item.Opgavecode)}')">Bewerken</button>
+          <button type="button" class="btn-danger" onclick="deleteItem('${escapeHtml(item.Opgavecode)}')">Verwijderen</button>
+        </td>
+      </tr>
+    `;
+  }).join("") || `<tr><td colspan="6" class="muted">No saved items yet.</td></tr>`;
+}
+
+function editItem(id){
+  const item = getItems().find(x => x.Opgavecode === id);
+  if (!item) return;
+  loadItemIntoForm(item);
+}
+
+function deleteItem(id){
+  if (!confirm(`Verwijderen item ${id}?`)) return;
+  setItems(getItems().filter(x => x.Opgavecode !== id));
+  renderTable();
+  setNotice(`Item ${id} deleted.`, "warn");
+}
+
+function clearLibrary(){
+  if (!confirm("Clear the full local library?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  renderTable();
+  setNotice("Local library cleared.", "warn");
+}
+
+function buildWorkbookData(items){
+  const Scenarios = [];
+  const Deelnemers = [];
+  const PaarRelevantie = [];
+  const Interacties = [];
+  const InteractieOorzaken = [];
+  const Samenvatting = [];
+
+  items.forEach(item => {
+    const relevant = (item.pairRelevance || []).filter(x => x.voorrang_relevant === 'ja');
+    Scenarios.push({
+      opgavecode: item.Opgavecode || '',
+      naam_codeur: item.NaamCodeur || '',
+      datumtijd: item._updatedAt || '',
+      vraagstam: item.Vraagstam || '',
+      opleiding_fase: item.Opleidingsfase || '',
+      n_deelnemers_actief: (item.participants || []).length,
+      kruispunt_type: item.KruispuntType || '',
+      rotonde_takken: item.RotondeTakken || '',
+      t_missing: item.TMissing || '',
+      ctx_borden: !!item.CTX_Borden,
+      ctx_verkeerslichten: !!item.CTX_Verkeerslichten,
+      ctx_haaientanden: !!item.CTX_Haaientanden,
+      ctx_stopstreep: !!item.CTX_Stopstreep,
+      ctx_uitrit_erf: !!item.CTX_UitritErf,
+      ctx_onverhard: !!item.CTX_Onverhard,
+      ctx_vop: !!item.CTX_VOP,
+      ctx_tekens: !!item.CTX_Tekens,
+      ref_img_name: item.RefImageName || '',
+      app_versie: item._appVersion || EXPORT_VERSION,
+      n_paren_totaal: (item.pairRelevance || []).length,
+      n_paren_relevant: relevant.length
+    });
+
+    (item.participants || []).forEach(p => {
+      Deelnemers.push({
+        opgavecode: item.Opgavecode || '',
+        veh_id: p.veh_id,
+        roltype: p.roltype || '',
+        intentie: p.intentie || '',
+        benadering_code: p.benadering_code || '',
+        positie_code: p.positie_code || '',
+        rotonde_status: p.rotonde_status || '',
+        uitrit_code: p.uitrit_code || ''
+      });
+    });
+
+    (item.pairRelevance || []).forEach(pr => {
+      PaarRelevantie.push({
+        opgavecode: item.Opgavecode || '',
+        i: pr.i,
+        j: pr.j,
+        voorrang_relevant: pr.voorrang_relevant || '',
+        relevantie_toelichting: ''
+      });
+    });
+
+    (item.interactions || []).forEach(inter => {
+      Interacties.push({
+        opgavecode: item.Opgavecode || '',
+        i: inter.i,
+        j: inter.j,
+        winnaar: inter.winnaar || '',
+        oorzaak_primair: inter.oorzaak_primair || '',
+        oorzaken: (inter.oorzaken || []).join('; '),
+        toelichting: ''
+      });
+      (inter.oorzaken || []).forEach(oorzaak => {
+        InteractieOorzaken.push({
+          opgavecode: item.Opgavecode || '',
+          i: inter.i,
+          j: inter.j,
+          oorzaak,
+          is_primair: oorzaak === inter.oorzaak_primair
+        });
+      });
+    });
+
+    const wins = {};
+    (item.participants || []).forEach(p => wins[p.veh_id] = 0);
+    (item.interactions || []).forEach(inter => {
+      if (inter.winnaar) wins[inter.winnaar] = (wins[inter.winnaar] || 0) + 1;
+    });
+    Object.keys(wins).forEach(veh_id => {
+      Samenvatting.push({
+        opgavecode: item.Opgavecode || '',
+        veh_id,
+        wins: wins[veh_id],
+        n_relevante_interacties: (item.interactions || []).filter(x => String(x.i) === String(veh_id) || String(x.j) === String(veh_id)).length
+      });
+    });
+  });
+
+  return { Scenarios, Deelnemers, PaarRelevantie, Interacties, InteractieOorzaken, Samenvatting };
+}
+
+function exportExcel(){
+  const items = getItems();
+  const wb = XLSX.utils.book_new();
+  const meta = XLSX.utils.json_to_sheet([{ signature: EXPORT_SIGNATURE, version: EXPORT_VERSION, exported_at: new Date().toISOString() }]);
+  XLSX.utils.book_append_sheet(wb, meta, "Meta");
+  const data = buildWorkbookData(items);
+  Object.entries(data).forEach(([sheet, rows]) => {
+    const ws = XLSX.utils.json_to_sheet(rows.length ? rows : [{}]);
+    XLSX.utils.book_append_sheet(wb, ws, sheet);
+  });
+  XLSX.writeFile(wb, `priority_item_coder_${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+
+function triggerExcelLoad(){ byId("excelLoader").click(); }
+
+function safeText(value){
+  return value == null ? '' : String(value).trim();
+}
+function safeLower(value){
+  return safeText(value).toLowerCase();
+}
+function firstValue(row, keys){
+  for (const key of keys) {
+    if (row && Object.prototype.hasOwnProperty.call(row, key) && row[key] !== '' && row[key] != null) {
+      return row[key];
+    }
+  }
+  return '';
+}
+function normalizeBool(value){
+  if (typeof value === 'boolean') return value;
+  if (typeof value === 'number') return value !== 0;
+  const txt = safeLower(value);
+  return ['1','true','ja','yes','y','waar','x'].includes(txt);
+}
+function normalizeCode(value){
+  return safeText(value);
+}
+function normalizeNumber(value, fallback = 0){
+  const num = Number(String(value ?? '').replace(',', '.'));
+  return Number.isFinite(num) ? num : fallback;
+}
+function normalizeIntentImport(value){
+  const txt = safeLower(value);
+  if (!txt) return '';
+  if (txt.includes('rechtdoor')) return 'Rechtdoor / oversteken';
+  if (txt.includes('straight')) return 'Rechtdoor / oversteken';
+  if (txt.includes('links')) return 'Linksaf';
+  if (txt.includes('left')) return 'Linksaf';
+  if (txt.includes('rechts')) return 'Rechtsaf';
+  if (txt.includes('right')) return 'Rechtsaf';
+  return safeText(value);
+}
+function normalizePairRelevanceImport(value){
+  const txt = safeLower(value);
+  if (['ja','yes','y','true','1','relevant'].includes(txt)) return 'ja';
+  if (['nee','no','n','false','0','niet relevant'].includes(txt)) return 'nee';
+  return '';
+}
+function normalizeJunctionTypeImport(value){
+  const raw = safeText(value);
+  const txt = safeLower(value).replace(/\s+/g, '').replace(/-/g, '_');
+  if (!txt) return '';
+  const exactMap = {
+    'kruispunt_4arm': 'kruispunt_4arm',
+    '4_armigkruispunt': 'kruispunt_4arm',
+    '4armigkruispunt': 'kruispunt_4arm',
+    '4_armintersection': 'kruispunt_4arm',
+    't_splitsing': 't_splitsing',
+    'tsplitsing': 't_splitsing',
+    'y_splitsing': 'y_splitsing',
+    'ysplitsing': 'y_splitsing',
+    'rotonde': 'rotonde',
+    'roundabout': 'rotonde'
+  };
+  if (exactMap[txt]) return exactMap[txt];
+  if (txt.includes('rotonde') || txt.includes('roundabout')) return 'rotonde';
+  if (txt.includes('kruispunt') || txt.includes('4arm') || txt.includes('cross')) return 'kruispunt_4arm';
+  if (txt.includes('t_splitsing') || txt.includes('tsplitsing') || txt.includes('tjunction')) return 't_splitsing';
+  if (txt.includes('y_splitsing') || txt.includes('ysplitsing') || txt.includes('yjunction')) return 'y_splitsing';
+  return raw;
+}
+function normalizeApproachImport(value){
+  const txt = safeLower(value).replace(/\s+/g, '');
+  const map = {
+    'n':'N','north':'N','noord':'N',
+    'o':'O','east':'O','oost':'O',
+    'z':'Z','south':'Z','zuid':'Z',
+    'w':'W','west':'W',
+    'no':'NO','ne':'NO','northeast':'NO','noordoost':'NO',
+    'zo':'ZO','se':'ZO','southeast':'ZO','zuidoost':'ZO',
+    'zw':'ZW','sw':'ZW','southwest':'ZW','zuidwest':'ZW',
+    'nw':'NW','northwest':'NW','noordwest':'NW'
+  };
+  return map[txt] || safeText(value).toUpperCase();
+}
+function normalizeRoundaboutStatusImport(value){
+  const txt = safeLower(value);
+  if (!txt) return '';
+  if (txt.includes('op') || txt.includes('on roundabout')) return 'op_rotonde';
+  if (txt.includes('aan') || txt.includes('approach') || txt.includes('nader')) return 'naderend_invoegen';
+  if (txt.includes('uit') || txt.includes('exit') || txt.includes('af')) return 'afrijdend';
+  return safeText(value);
+}
+function derivePairRelevanceRows(code, participantRows, interactionRows){
+  const ids = participantRows
+    .map(d => normalizeNumber(firstValue(d, ['veh_id','deelnemer_id','participant_id']), NaN))
+    .filter(v => Number.isFinite(v));
+  const uniqueIds = Array.from(new Set(ids)).sort((a,b) => a-b);
+  const interactionSet = new Set(
+    interactionRows
+      .map(r => {
+        const i = normalizeNumber(firstValue(r, ['i','deelnemer_i','participant_i']), NaN);
+        const j = normalizeNumber(firstValue(r, ['j','deelnemer_j','participant_j']), NaN);
+        if (!Number.isFinite(i) || !Number.isFinite(j)) return null;
+        return [Math.min(i,j), Math.max(i,j)].join('_');
+      })
+      .filter(Boolean)
+  );
+  const rows = [];
+  for (let a = 0; a < uniqueIds.length; a++) {
+    for (let b = a + 1; b < uniqueIds.length; b++) {
+      const i = uniqueIds[a];
+      const j = uniqueIds[b];
+      const key = [i,j].join('_');
+      rows.push({
+        opgavecode: code,
+        i,
+        j,
+        voorrang_relevant: interactionSet.has(key) ? 'ja' : 'nee',
+        relevantie_toelichting: ''
+      });
+    }
+  }
+  return rows;
+}
+function importWorkbook(file){
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const wb = XLSX.read(e.target.result, { type: 'array' });
+      const scenarios = XLSX.utils.sheet_to_json(wb.Sheets["Scenarios"] || {}, { defval: '' });
+      const deelnemers = XLSX.utils.sheet_to_json(wb.Sheets["Deelnemers"] || {}, { defval: '' });
+      let pairRel = XLSX.utils.sheet_to_json(wb.Sheets["PaarRelevantie"] || {}, { defval: '' });
+      const interacties = XLSX.utils.sheet_to_json(wb.Sheets["Interacties"] || {}, { defval: '' });
+
+      if (!scenarios.length) {
+        throw new Error('tabblad "Scenarios" ontbreekt of bevat geen rijen.');
+      }
+
+      const scenarioCodes = scenarios.map(sc => normalizeCode(firstValue(sc, ['opgavecode','item_code','scenario_code']))).filter(Boolean);
+      if (!pairRel.length) {
+        pairRel = scenarioCodes.flatMap(code => {
+          const partRows = deelnemers.filter(d => normalizeCode(firstValue(d, ['opgavecode','item_code','scenario_code'])) === code);
+          const intRows = interacties.filter(i => normalizeCode(firstValue(i, ['opgavecode','item_code','scenario_code'])) === code);
+          return derivePairRelevanceRows(code, partRows, intRows);
+        });
+      }
+
+      const items = scenarios.map(sc => {
+        const code = normalizeCode(firstValue(sc, ['opgavecode','item_code','scenario_code']));
+        const scenarioParticipants = deelnemers.filter(d => normalizeCode(firstValue(d, ['opgavecode','item_code','scenario_code'])) === code);
+        const scenarioPairs = pairRel.filter(p => normalizeCode(firstValue(p, ['opgavecode','item_code','scenario_code'])) === code);
+        const scenarioInteractions = interacties.filter(i => normalizeCode(firstValue(i, ['opgavecode','item_code','scenario_code'])) === code);
+
+        return {
+          Opgavecode: code,
+          NaamCodeur: safeText(firstValue(sc, ['naam_codeur','coder_name','codeur','naamcodeur'])),
+          Vraagstam: safeText(firstValue(sc, ['vraagstam','question_stem','vraag_stam'])),
+          Opleidingsfase: safeText(firstValue(sc, ['opleiding_fase','opleidingsfase','training_phase'])) || 'Fase 3',
+          KruispuntType: normalizeJunctionTypeImport(firstValue(sc, ['kruispunt_type','kruispunttype','intersection_type'])),
+          RotondeTakken: safeText(firstValue(sc, ['rotonde_takken','rotondetakken','roundabout_arms'])) || '',
+          TMissing: normalizeApproachImport(firstValue(sc, ['t_missing','tmissing','missing_arm'])),
+          CTX_Borden: normalizeBool(firstValue(sc, ['ctx_borden','context_borden','signs'])),
+          CTX_Verkeerslichten: normalizeBool(firstValue(sc, ['ctx_verkeerslichten','traffic_lights'])),
+          CTX_Haaientanden: normalizeBool(firstValue(sc, ['ctx_haaientanden','shark_teeth'])),
+          CTX_Stopstreep: normalizeBool(firstValue(sc, ['ctx_stopstreep','stop_line'])),
+          CTX_UitritErf: normalizeBool(firstValue(sc, ['ctx_uitrit_erf','ctx_uitriterf','exit_yard'])),
+          CTX_Onverhard: normalizeBool(firstValue(sc, ['ctx_onverhard','unpaved'])),
+          CTX_VOP: normalizeBool(firstValue(sc, ['ctx_vop','crosswalk'])),
+          CTX_Tekens: normalizeBool(firstValue(sc, ['ctx_tekens','traffic_directions_relevant'])),
+          RefImageName: safeText(firstValue(sc, ['ref_img_name','reference_image_name','refimagename'])),
+          AantalDeelnemers: String((scenarioParticipants || []).length || firstValue(sc, ['n_deelnemers_actief','aantal_deelnemers']) || ''),
+          participants: scenarioParticipants.map(d => ({
+            veh_id: normalizeNumber(firstValue(d, ['veh_id','deelnemer_id','participant_id']), 0),
+            roltype: safeText(firstValue(d, ['roltype','role_type','type'])) || '',
+            intentie: normalizeIntentImport(firstValue(d, ['intentie','intention'])),
+            benadering_code: normalizeApproachImport(firstValue(d, ['benadering_code','approach_code','aanrijrichting'])),
+            positie_code: safeText(firstValue(d, ['positie_code','position_code','positie'])),
+            rotonde_status: normalizeRoundaboutStatusImport(firstValue(d, ['rotonde_status','roundabout_status'])),
+            uitrit_code: normalizeApproachImport(firstValue(d, ['uitrit_code','exit_code','uitritrichting']))
+          })).filter(p => p.veh_id > 0),
+          pairRelevance: scenarioPairs.map(p => ({
+            i: normalizeNumber(firstValue(p, ['i','deelnemer_i','participant_i']), 0),
+            j: normalizeNumber(firstValue(p, ['j','deelnemer_j','participant_j']), 0),
+            voorrang_relevant: normalizePairRelevanceImport(firstValue(p, ['voorrang_relevant','pair_relevance','relevant'])),
+            relevantie_toelichting: safeText(firstValue(p, ['relevantie_toelichting','toelichting','notes']))
+          })).filter(p => p.i > 0 && p.j > 0),
+          interactions: scenarioInteractions.map(i => ({
+            i: normalizeNumber(firstValue(i, ['i','deelnemer_i','participant_i']), 0),
+            j: normalizeNumber(firstValue(i, ['j','deelnemer_j','participant_j']), 0),
+            winnaar: normalizeNumber(firstValue(i, ['winnaar','winner']), 0) || '',
+            oorzaak_primair: safeText(firstValue(i, ['oorzaak_primair','primary_cause'])),
+            oorzaken: safeText(firstValue(i, ['oorzaken','causes'])).split(';').map(x => x.trim()).filter(Boolean),
+            toelichting: safeText(firstValue(i, ['toelichting','notes']))
+          })).filter(i => i.i > 0 && i.j > 0),
+          _updatedAt: safeText(firstValue(sc, ['datumtijd','updated_at','timestamp'])) || new Date().toISOString(),
+          _appVersion: safeText(firstValue(sc, ['app_versie','app_version'])) || EXPORT_VERSION
+        };
+      }).filter(item => item.Opgavecode);
+
+      const current = getItems();
+      const map = new Map(current.map(i => [safeText(i.Opgavecode), i]));
+      items.forEach(i => map.set(safeText(i.Opgavecode), i));
+      const mergedItems = Array.from(map.values());
+      setItems(mergedItems);
+      renderTable();
+      if (items.length) {
+        const preferredCode = editingItemId && items.find(x => safeText(x.Opgavecode) === safeText(editingItemId)) ? safeText(editingItemId) : safeText(items[0].Opgavecode);
+        const toLoad = mergedItems.find(x => safeText(x.Opgavecode) === preferredCode) || items[0];
+        if (toLoad) loadItemIntoForm(toLoad);
+      } else {
+        refreshSummary();
+        refreshPreview();
+      }
+      clearDraft();
+      setNotice(`Werkmap geïmporteerd: ${items.length} item(s) toegevoegd of bijgewerkt.`);
+    } catch (err) {
+      console.error('IMPORT ERROR', err);
+      setNotice(`Import mislukt: ${err.message}`, "error");
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+byId("excelLoader").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (file) importWorkbook(file);
+  e.target.value = "";
+});
+
+function nextStep(){ if (currentStep < stepMeta.length - 1) { currentStep++; updateWizard(); saveDraft(); } }
+function prevStep(){ if (currentStep > 0) { currentStep--; updateWizard(); saveDraft(); } }
+function goToStep(idx){ if (idx >= 0 && idx < stepMeta.length) { currentStep = idx; updateWizard(); saveDraft(); } }
+
+function attachGlobalChangeHandlers(){
+  generalFields.forEach(id => {
+    const el = byId(id);
+    if (el) el.addEventListener("change", () => {
+      if (id === "KruispuntType" || id === "AantalDeelnemers") {
+        renderGeometryControls();
+        renderParticipants(collectParticipants());
+        renderPairRelevance(collectPairRelevance());
+        renderRelevantInteractions(collectInteractions());
+      }
+      if (id === "TMissing" || id === "RotondeTakken") {
+        renderParticipants(collectParticipants());
+        renderPairRelevance(collectPairRelevance());
+        renderRelevantInteractions(collectInteractions());
+      }
+      saveDraft();
+      refreshSummary();
+      refreshPreview();
+    });
+  });
+}
+
+function hydrateDraftIfAny(){
+  const draft = getDraft();
+  if (!draft) { renderParticipants([]); renderPairRelevance([]); renderRelevantInteractions([]); return; }
+  generalFields.forEach(id => setFieldValue(id, draft[id]));
+  renderGeometryControls();
+  renderParticipants(draft.participants || []);
+  renderPairRelevance(draft.pairRelevance || []);
+  renderRelevantInteractions(draft.interactions || []);
+  editingItemId = draft.Opgavecode || null;
+}
+
+function initApp(){
+  byId("prevBtn").addEventListener("click", prevStep);
+  byId("nextBtn").addEventListener("click", nextStep);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") prevStep();
+    if (e.key === "ArrowRight") nextStep();
+  });
+
+  initStaticControls();
+  attachGlobalChangeHandlers();
+  hydrateDraftIfAny();
+  renderTable();
+  updateWizard();
+  refreshPreview();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initApp);
+} else {
+  initApp();
+}
+</script>
+</body>
+</html>
